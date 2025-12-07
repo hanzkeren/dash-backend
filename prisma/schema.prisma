@@ -1,0 +1,55 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model OrgClient {
+  id         String            @id @default(uuid()) @db.Uuid
+  code       String            @unique
+  name       String
+  isActive   Boolean           @default(true)
+  createdAt  DateTime          @default(now()) @map("created_at")
+  updatedAt  DateTime          @updatedAt @map("updated_at")
+  campaigns  CampaignReport[]
+  topups     TopupRecord[]
+}
+
+model CampaignReport {
+  id          String   @id @default(uuid()) @db.Uuid
+  orgClientId String   @map("org_client_id") @db.Uuid
+  orgClient   OrgClient @relation(fields: [orgClientId], references: [id], onDelete: Cascade)
+  reportDate  DateTime @map("report_date")
+  accountId   String   @map("account_id")
+  clientSpend Decimal  @map("client_spend") @db.Decimal(18, 2)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([orgClientId, reportDate, accountId])
+}
+
+model TopupRecord {
+  id          String   @id @default(uuid()) @db.Uuid
+  orgClientId String   @map("org_client_id") @db.Uuid
+  orgClient   OrgClient @relation(fields: [orgClientId], references: [id], onDelete: Cascade)
+  topupDate   DateTime @map("topup_date")
+  jenis       String
+  clientTopup Decimal  @map("client_topup") @db.Decimal(18, 2)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+}
+
+model Admin {
+  id           String   @id @default(uuid()) @db.Uuid
+  username     String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+}
